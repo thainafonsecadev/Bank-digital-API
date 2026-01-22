@@ -1,6 +1,7 @@
 package BancoDigital.DTO;
 
-import lombok.Getter;
+import
+        lombok.Getter;
 import lombok.Setter;
 import java.util.UUID;
 

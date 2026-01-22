@@ -24,18 +24,24 @@ import java.util.UUID;
         this.viaCepService = viaCepService;
     }
 
-    @PostMapping("/clientes")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Cliente criarCliente(@RequestBody @Valid ClienteRequest clienteRequest) {
+    @RestController
+    @RequestMapping("/clientes")
+    public class ClientesController {
 
-        Cliente cliente = new Cliente();
-        cliente.setNomeCompleto(clienteRequest.getNomeCompleto());
-        cliente.setCpfCnpj(clienteRequest.getCpfCnpj());
-        cliente.setEndereco(clienteRequest.getEndereco());
+        @PostMapping
+        @ResponseStatus(HttpStatus.CREATED)
+        public Cliente criarCliente(
+                @RequestBody @Valid ClienteRequest clienteRequest) {
 
-        //  Se desejar gera UUID manualmente
-        cliente.setId(UUID.randomUUID());
+            Cliente cliente = new Cliente();
+            cliente.setNomeCompleto(clienteRequest.getNomeCompleto());
+            cliente.setCpfCnpj(clienteRequest.getCpfCnpj());
+            cliente.setEndereco(clienteRequest.getEndereco().getCep());
 
-        return clienteRepository.save(cliente);
+            cliente.setId(UUID.randomUUID());
+
+            return clienteRepository.save(cliente);
+        }
     }
 }
+

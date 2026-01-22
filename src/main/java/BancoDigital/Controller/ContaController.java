@@ -42,8 +42,7 @@ import java.util.UUID;
             ContaResponse response = new ContaResponse(conta);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Not Found", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("Not Found", e.getMessage()));
         }
     }
 
@@ -57,8 +56,7 @@ import java.util.UUID;
             ContaResponse response = new ContaResponse(contaAtualizada);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse("Bad Request", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("Bad Request", e.getMessage()));
         }
     }
 
@@ -68,11 +66,9 @@ import java.util.UUID;
             contaService.removerConta(idConta);
             return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse("Bad Request", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("Bad Request", e.getMessage()));
         }
     }
-
 
     @GetMapping
     public ResponseEntity<List<Conta>> listarContas() {
