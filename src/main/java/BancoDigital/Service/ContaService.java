@@ -25,11 +25,12 @@ public class ContaService {
 
     public Conta abrirConta(UUID idCliente, String tipoConta) {
 
-        Cliente cliente = clienteRepository.findById(idCliente)
+
+        Client cliente = clienteRepository.findById(idCliente)
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
-                                "Cliente não encontrado"
+                                "Cliente não encontrado com ID: " + idCliente
                         )
                 );
 
@@ -141,4 +142,4 @@ public class ContaService {
 
         contaRepository.delete(conta);
     }
-}
+};

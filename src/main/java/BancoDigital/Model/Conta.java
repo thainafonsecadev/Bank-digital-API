@@ -29,7 +29,7 @@ import java.util.UUID;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "cliente_id")
-    private Cliente cliente;
+    private Client cliente;
 
     public UUID getClienteId() {
         return cliente != null ? cliente.getId() : null;

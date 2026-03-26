@@ -1,14 +1,12 @@
 package BancoDigital.Controller;
 
 import BancoDigital.DTO.ClienteRequest;
-import BancoDigital.Model.Cliente;
-import BancoDigital.Model.Endereco;
+import BancoDigital.Model.Client;
 import BancoDigital.Repository.ClienteRepository;
 import BancoDigital.Service.ViaCepService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -30,10 +28,10 @@ import java.util.UUID;
 
         @PostMapping
         @ResponseStatus(HttpStatus.CREATED)
-        public Cliente criarCliente(
+        public Client criarCliente(
                 @RequestBody @Valid ClienteRequest clienteRequest) {
 
-            Cliente cliente = new Cliente();
+            Client cliente = new Client();
             cliente.setNomeCompleto(clienteRequest.getNomeCompleto());
             cliente.setCpfCnpj(clienteRequest.getCpfCnpj());
             cliente.setEndereco(clienteRequest.getEndereco().getCep());

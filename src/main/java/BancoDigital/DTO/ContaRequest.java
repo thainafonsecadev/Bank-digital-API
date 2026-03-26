@@ -1,7 +1,6 @@
 package BancoDigital.DTO;
 
-import
-        lombok.Getter;
+import lombok.Getter;
 import lombok.Setter;
 import java.util.UUID;
 
@@ -10,6 +9,7 @@ import java.util.UUID;
     public class ContaRequest {
     private UUID clienteId;
     private String tipoConta;
+    private String validarConta;
 
 }
 

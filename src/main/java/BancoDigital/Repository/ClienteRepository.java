@@ -1,12 +1,12 @@
 package BancoDigital.Repository;
 
-import BancoDigital.Model.Cliente;
+import BancoDigital.Model.Client;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 import java.util.UUID;
 
-    public interface ClienteRepository extends JpaRepository<Cliente, UUID> {
+    public interface ClienteRepository extends JpaRepository<Client, UUID> {
 
-    Optional<Cliente> findByCpfCnpj(String cpfCnpj);
+    Optional<Client> findByCpfCnpj(String cpfCnpj);
 
 }

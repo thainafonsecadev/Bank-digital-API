@@ -247,3 +247,9 @@ select frow ID [42122-224]
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
 	at java.base/java.lang.Thread.run(Thread.java:1583)
+2026-02-10 20:37:33.456077-03:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "select *[*]frow cliente"; SQL statement:
+select *frow cliente [42000-224]
+2026-02-19 00:19:46.297547-03:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "select * [*]frow cliente"; SQL statement:
+select * frow cliente [42000-224]

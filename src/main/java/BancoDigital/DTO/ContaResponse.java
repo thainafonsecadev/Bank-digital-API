@@ -19,8 +19,7 @@ import lombok.Getter;
             this.nomeCliente = conta.getCliente().getNomeCompleto();
             this.cpfCnpj = conta.getCliente().getCpfCnpj();
         }
-
-}
+};
 
 
 
