@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class ContaService {
+    public class ContaService {
 
     private final ContaRepository contaRepository;
     private final ClienteRepository clienteRepository;
@@ -24,15 +24,11 @@ public class ContaService {
     }
 
     public Conta abrirConta(UUID idCliente, String tipoConta) {
-
-
         Client cliente = clienteRepository.findById(idCliente)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Cliente não encontrado com ID: " + idCliente
-                        )
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Cliente não encontrado com ID: " + idCliente
+                ));
 
         TipoConta tipo;
         try {
@@ -66,23 +62,18 @@ public class ContaService {
 
     public Conta consultarConta(UUID idConta) {
         return contaRepository.findById(idConta)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Conta não encontrada"
-                        )
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Conta não encontrada"
+                ));
     }
 
     public Conta atualizarStatus(UUID idConta, String novoStatus) {
-
         Conta conta = contaRepository.findById(idConta)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Conta não encontrada"
-                        )
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Conta não encontrada"
+                ));
 
         StatusConta status;
         try {
@@ -108,14 +99,11 @@ public class ContaService {
     }
 
     public void removerConta(UUID idConta) {
-
         Conta conta = contaRepository.findById(idConta)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Conta não encontrada"
-                        )
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Conta não encontrada"
+                ));
 
         if (!conta.getStatus().equals(StatusConta.TEMPORARIO)) {
             throw new ResponseStatusException(
@@ -130,16 +118,4 @@ public class ContaService {
     public List<Conta> listarContas() {
         return contaRepository.findAll();
     }
-
-    public void deletarConta(UUID idConta) {
-        Conta conta = contaRepository.findById(idConta)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Conta não encontrada"
-                        )
-                );
-
-        contaRepository.delete(conta);
-    }
-};
+}

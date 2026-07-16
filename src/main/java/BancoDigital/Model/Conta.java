@@ -2,14 +2,18 @@ package BancoDigital.Model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-    public class Conta {
+public class Conta {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -23,8 +27,10 @@ import java.util.UUID;
 
     private Double saldo = 0.0;
 
-    private Instant dataCriacao = Instant.now();
+    @CreationTimestamp
+    private Instant dataCriacao;
 
+    @UpdateTimestamp
     private Instant dataAtualizacao;
 
     @ManyToOne(optional = false)
@@ -35,4 +41,3 @@ import java.util.UUID;
         return cliente != null ? cliente.getId() : null;
     }
 }
-

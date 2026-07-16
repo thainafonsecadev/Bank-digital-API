@@ -10,8 +10,7 @@ import java.util.UUID;
 @Getter
 @Entity
 @Table(name = "clientes")
-
-    public class Client {
+public class Client {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -19,8 +18,12 @@ import java.util.UUID;
 
     private String nomeCompleto;
     private String cpfCnpj;
-    private String endereco;
+    private String email;
+    private String dataNascimento;
+
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "endereco_id")
+    private Endereco endereco;
 
     public Client() {}
-
-};
+}

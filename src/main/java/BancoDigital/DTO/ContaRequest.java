@@ -6,10 +6,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
-    public class ContaRequest {
+public class ContaRequest {
     private UUID clienteId;
     private String tipoConta;
-    private String validarConta;
-
 }
-

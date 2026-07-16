@@ -2,17 +2,17 @@ package BancoDigital.Controller;
 
 import BancoDigital.DTO.ClienteRequest;
 import BancoDigital.Model.Client;
+import BancoDigital.Model.Endereco;
 import BancoDigital.Repository.ClienteRepository;
 import BancoDigital.Service.ViaCepService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.UUID;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/clientes")
-    public class ClienteController {
+public class ClienteController {
 
     private final ClienteRepository clienteRepository;
     private final ViaCepService viaCepService;
@@ -22,24 +22,24 @@ import java.util.UUID;
         this.viaCepService = viaCepService;
     }
 
-    @RestController
-    @RequestMapping("/clientes")
-    public class ClientesController {
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Client criarCliente(@RequestBody @Valid ClienteRequest clienteRequest) {
+        clienteRepository.findByCpfCnpj(clienteRequest.getCpfCnpj()).ifPresent(c -> {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Já existe um cliente cadastrado com esse CPF/CNPJ");
+        });
 
-        @PostMapping
-        @ResponseStatus(HttpStatus.CREATED)
-        public Client criarCliente(
-                @RequestBody @Valid ClienteRequest clienteRequest) {
+        Endereco endereco = viaCepService.buscarEnderecoPorCep(
+                clienteRequest.getEndereco().getCep());
 
-            Client cliente = new Client();
-            cliente.setNomeCompleto(clienteRequest.getNomeCompleto());
-            cliente.setCpfCnpj(clienteRequest.getCpfCnpj());
-            cliente.setEndereco(clienteRequest.getEndereco().getCep());
+        Client cliente = new Client();
+        cliente.setNomeCompleto(clienteRequest.getNomeCompleto());
+        cliente.setCpfCnpj(clienteRequest.getCpfCnpj());
+        cliente.setEmail(clienteRequest.getEmail());
+        cliente.setDataNascimento(clienteRequest.getDataNascimento());
+        cliente.setEndereco(endereco);
 
-            cliente.setId(UUID.randomUUID());
-
-            return clienteRepository.save(cliente);
-        }
+        return clienteRepository.save(cliente);
     }
 }
-
