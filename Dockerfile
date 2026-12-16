@@ -10,7 +10,8 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-RUN addgroup --system spring && adduser --system spring --ingroup spring
+RUN addgroup --system spring && adduser --system spring --ingroup spring \
+    && mkdir -p /data && chown spring:spring /data
 USER spring:spring
 
 COPY --from=build /app/target/*.jar app.jar
@@ -18,4 +19,5 @@ COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 
 ENV JAVA_OPTS=""
+ENV SPRING_PROFILES_ACTIVE=docker
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

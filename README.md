@@ -63,7 +63,7 @@ Integração ViaCEP
 
 Validações
 
-CPF/CNPJ: obrigatório e único
+CPF/CNPJ: formato e dígitos verificadores válidos, além de único
 
 Email válido
 
@@ -72,6 +72,7 @@ Data de nascimento no formato ISO
 CEP obrigatório
 
 Tipo de conta deve ser PF ou PJ
+Tipo da conta deve corresponder ao documento do cliente
 
 Verificação de conta temporária no serviço de abertura
 
@@ -108,6 +109,7 @@ Garantir reprodutibilidade do ambiente
 Facilitar CI/CD
 
 A API funciona normalmente com o banco H2 mesmo dentro do Docker.
+Use um JDK 21, conforme definido no `pom.xml`. O console H2 fica habilitado apenas no perfil local e não aceita conexões remotas.
 
 ---
 
@@ -125,9 +127,11 @@ API → http://localhost:8080/
 H2 console → http://localhost:8080/h2-console
 
 Persistência banco H2:
-O banco está configurado no modo file, e todos os dados são salvos na pasta:
+O banco está configurado no modo file. Localmente, os dados são salvos em:
 
-/data/banco-digital-db.mv.db
+`./data/banco-digital-db.mv.db`
+
+No perfil Docker, o arquivo fica em `/data/banco-digital-db.mv.db`.
 
 
 Configuração application.yml:
@@ -151,9 +155,9 @@ Body utilizado:
 ```
 {
   "nomeCompleto": "Manoel",
-  "cpfCnpj": "312.363.281-09",
+  "cpfCnpj": "529.982.247-25",
   "email": "manoellb@hotmail.com",
-  "dataNascimento": 04/01/1999"",
+  "dataNascimento": "1999-01-04",
   "endereco": {
     "cep": "08295-539"
   }
@@ -165,9 +169,9 @@ Response 201 Created SUCESSO
 {
   "id": "5cd272df-afb5-4128-90bd-579b94467c0f",
   "nomeCompleto": "Manoel Fonseca",
-  "cpfCnpj": "312.363.281-09",
+  "cpfCnpj": "*********25",
   "email": "manoelbg@hotmail.com",
-  "dataNascimento": "04/01/1999",
+  "dataNascimento": "1999-01-04",
   "endereco": {
     "cep": "08295-539",
     "logradouro": "Rua FX",
@@ -178,10 +182,10 @@ Response 201 Created SUCESSO
 }
 
 ```
-Response ERRO 400 - CPF/CNPJ já cadastrado
+Response ERRO 409 - CPF/CNPJ já cadastrado
 ```
 {
-  "error": "Bad Request",
+  "error": "409 CONFLICT",
   "message": "CPF/CNPJ já cadastrado"
 }
 
@@ -189,13 +193,21 @@ Response ERRO 400 - CPF/CNPJ já cadastrado
 Response ERRO 400 - CEP inválido
 ```
 {
-  "error": "Not Found",
-  "message": "CEP inválido"
+  "error": "400 BAD_REQUEST",
+  "message": "CEP inválido ou não encontrado"
 }
 ```
 2. Abrir Conta
 
 POST /contas
+
+Body utilizado:
+```
+{
+  "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c",
+  "tipoConta": "PF"
+}
+```
 
 Response 201 Created SUCESSO
 ```
@@ -205,9 +217,11 @@ Response 201 Created SUCESSO
   "status": "TEMPORARIO",
   "saldo": 0.0,
   "dataCriacao": "2025-10-28T23:10:21.123Z",
-  "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c"
+  "dataAtualizacao": null,
+  "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c",
+  "nomeCliente": "Manoel",
+  "cpfCnpj": "*********09"
 }
-
 ```
 Response ERRO 404 - Cliente não encontrado
 ```

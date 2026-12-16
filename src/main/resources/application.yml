@@ -1,6 +1,6 @@
 spring:
   profiles:
-    active: local
+    default: local
 
 ---
 spring:
@@ -17,16 +17,16 @@ spring:
       enabled: true
       path: /h2-console
       settings:
-        web-allow-others: true
+        web-allow-others: false
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
 
 ---
 spring:
   config:
-
     activate:
       on-profile: docker
   datasource:
@@ -36,11 +36,9 @@ spring:
     password:
   h2:
     console:
-      enabled: true
-      path: /h2-console
-      settings:
-        web-allow-others: true
+      enabled: false
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
