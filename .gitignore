@@ -3,7 +3,16 @@
 
 /.idea
 *.iml
+/.terraform/
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/*.tfplan
+infra/terraform/terraform.tfvars
+infra/terraform/backend.hcl
 
 *.log
+*.trace.db
+*.mv.db
 
 .DS_Storegit

@@ -7,12 +7,14 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
+@Table(name = "endereco")
 public class Endereco {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 9)
     private String cep;
     private String logradouro;
     private String bairro;

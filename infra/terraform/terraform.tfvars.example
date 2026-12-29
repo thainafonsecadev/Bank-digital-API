@@ -1,0 +1,12 @@
+aws_region = "us-east-1"
+
+# Replace with an ACM certificate for the DNS name you will use.
+api_domain_name     = "api.example.com"
+acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/replace-me"
+
+# Keep ingress restricted to a trusted address, for example "203.0.113.10/32".
+# Do not use 0.0.0.0/0 while the API has no authentication.
+allowed_ingress_cidrs = ["203.0.113.10/32"]
+
+github_repository = "thainafonsecadev/Bank-digital-API"
+environment       = "staging"

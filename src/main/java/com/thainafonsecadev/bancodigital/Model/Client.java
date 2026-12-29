@@ -13,19 +13,20 @@ import java.util.UUID;
 public class Client {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(nullable = false, updatable = false)
     private UUID id;
 
-    @Column(nullable = false)
+    @Column(name = "nome_completo", nullable = false)
     private String nomeCompleto;
 
-    @Column(nullable = false, unique = true, length = 18)
+    @Column(name = "cpf_cnpj", nullable = false, unique = true, length = 18)
     private String cpfCnpj;
 
     @Column(nullable = false)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "data_nascimento", nullable = false)
     private String dataNascimento;
 
     @ManyToOne(cascade = CascadeType.ALL)
