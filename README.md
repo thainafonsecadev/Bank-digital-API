@@ -18,8 +18,7 @@ listar todas as contas
 
 -------
 
-O projeto me ajudou a entender melhor como funciona uma API real, organizar camadas do backend, trabalhar com banco H2, consumir serviços externos (ViaCEP)
-e ainda modernizar o ambiente usando Docker.
+O projeto demonstra uma API REST com banco H2 local e PostgreSQL na AWS, integração ViaCEP e deploy automatizado em ECS Fargate.
 
 O que eu aprendi / pratiquei com este projeto
 
@@ -31,13 +30,11 @@ Consumir uma API externa para buscar CEP
 
 Tratar erros e retornar mensagens de forma clara
 
-Salvar as informações em um banco H2
+Salvar localmente no H2 e usar PostgreSQL no ambiente AWS
 
 Organizar a API em camadas (Controller, Service, Repository, DTO, Model)
 
-Subir o projeto no Docker e rodar a API sem depender da configuração da máquina
-
-----
+Subir o projeto no Docker e ECS Fargate
 
 Tecnologias Usadas
 
@@ -49,13 +46,19 @@ Spring Web
 
 Spring Data JPA
 
-H2 Database (file mode)
+H2 Database (desenvolvimento local)
+
+PostgreSQL / Amazon RDS
+
+Flyway
 
 Spring Validation
 
 Lombok
 
 Docker
+
+Terraform, Amazon ECR, ECS Fargate, ALB, CloudWatch e GitHub Actions OIDC
 
 Integração ViaCEP
 
@@ -102,14 +105,13 @@ Empacotar a API como uma imagem executável
 
 Rodar a aplicação em qualquer ambiente sem configurar Java
 
-Automatizar deploy em ambientes de nuvem (como EC2)
+Automatizar deploy em serviços AWS gerenciados
 
 Garantir reprodutibilidade do ambiente
 
 Facilitar CI/CD
 
-A API funciona normalmente com o banco H2 mesmo dentro do Docker.
-Use um JDK 21, conforme definido no `pom.xml`. O console H2 fica habilitado apenas no perfil local e não aceita conexões remotas.
+Use um JDK 21, conforme definido no `pom.xml`. H2 e seu console são apenas para desenvolvimento local; o perfil AWS usa PostgreSQL/RDS e migrations Flyway.
 
 ---
 
@@ -131,18 +133,64 @@ O banco está configurado no modo file. Localmente, os dados são salvos em:
 
 `./data/banco-digital-db.mv.db`
 
-No perfil Docker, o arquivo fica em `/data/banco-digital-db.mv.db`.
+O console H2 fica disponível em `http://localhost:8080/h2-console` apenas localmente.
 
+---
 
-Configuração application.yml:
+## Deploy AWS (ambiente de aprendizagem)
 
-spring:
-  datasource:
-    url: jdbc:h2:file:./data/banco-digital-db;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
+A infraestrutura como código em `infra/terraform` cria ECR, ECS Fargate, ALB HTTPS, RDS PostgreSQL privado, Secrets Manager, CloudWatch e a role de deploy do GitHub Actions via OIDC. A pipeline valida PRs para `main`; após push ou execução manual na branch `main`, publica uma imagem imutável e atualiza o ECS.
 
+**A API ainda não tem autenticação.** Para evitar exposição irrestrita, o Terraform exige um certificado ACM e pelo menos um CIDR IPv4 confiável para o ALB; não use `0.0.0.0/0`. Use apenas dados de teste até implementar autenticação/autorização. Esta configuração é para staging/aprendizagem: o RDS usa instância single-AZ e as tarefas Fargate ficam em subnets públicas com Security Group permitindo entrada apenas do ALB. Planeje a arquitetura privada/alta disponibilidade antes de produção. Recursos AWS geram custos enquanto estiverem ativos.
 
-OBS: DB_CLOSE_DELAY=-1 mantém o banco ativo durante toda a execução.
+Flyway cria o schema PostgreSQL vazio; os registros do arquivo H2 local não são copiados para o RDS.
+
+### Pré-requisitos
+
+- Conta AWS e AWS CLI autenticado com permissões para criar os recursos descritos.
+- Terraform 1.10 ou superior, Docker e um domínio DNS sob seu controle.
+- Certificado ACM validado para o domínio da API, na mesma região AWS.
+- Bucket S3 de state dedicado, com versionamento, criptografia e bloqueio de acesso público habilitados.
+
+### Preparar a infraestrutura
+
+1. Crie o bucket S3 dedicado ao state no console AWS; não use um bucket público ou compartilhado. O state contém a senha gerada do banco, então nunca o publique nem o comite.
+2. Na pasta `infra/terraform`, copie `backend.hcl.example` para `backend.hcl`; informe o nome exclusivo do bucket e a região. Copie `terraform.tfvars.example` para `terraform.tfvars` e configure região, domínio, ARN do certificado ACM e seu IP confiável com `/32`.
+3. Autentique o AWS CLI e inicialize/valide:
+
+   ```bash
+   aws sso login
+   cd infra/terraform
+   terraform init -backend-config=backend.hcl
+   terraform fmt -check -recursive
+   terraform validate
+   terraform plan
+   terraform apply
+   ```
+
+4. Configure o DNS do domínio da API para apontar ao `load_balancer_dns_name` retornado pelo Terraform (use alias/CNAME conforme seu provedor DNS).
+5. Aplique primeiro a infraestrutura; depois faça merge/push em `main` para iniciar o primeiro deploy da aplicação.
+
+O Terraform cria um provedor OIDC para GitHub quando não existir um ARN informado em `github_oidc_provider_arn`. O trust policy permite somente `main` deste repositório. Ao terminar a aplicação inicial, copie os outputs do Terraform para **Settings → Secrets and variables → Actions**:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| Secret | `AWS_DEPLOY_ROLE_ARN` | Output `github_actions_role_arn` |
+| Variable | `AWS_REGION` | Região escolhida |
+| Variable | `ECR_REPOSITORY` | Output `ecr_repository_name` |
+| Variable | `ECS_CLUSTER` | Output `ecs_cluster_name` |
+| Variable | `ECS_SERVICE` | Output `ecs_service_name` |
+| Variable | `ECS_TASK_DEFINITION_FAMILY` | Output `ecs_task_definition_family` |
+| Variable | `ECS_CONTAINER_NAME` | Output `ecs_container_name` |
+
+O primeiro serviço ECS pode não iniciar até a primeira imagem ser publicada pela pipeline. Para visualizar os logs, use o grupo `/ecs/bank-digital-api-staging` no CloudWatch. Para destruir o ambiente de aprendizagem, primeiro desative a proteção contra exclusão do RDS (`deletion_protection`) e considere o snapshot final; a exclusão pode gerar custos de armazenamento de snapshots.
+
+### Segurança ainda necessária para produção
+
+- Implementar autenticação/autorização antes de remover o allowlist de IPs ou abrir o ALB à Internet.
+- Configurar proteção do branch `main`, aprovação para deploy e revisão de mudanças de infraestrutura.
+- Migrar tarefas para subnets privadas e planejar disponibilidade, recuperação e custos do banco.
+- Não usar o banco H2 local em containers ou ambientes distribuídos.
 
 ---
 
@@ -220,7 +268,7 @@ Response 201 Created SUCESSO
   "dataAtualizacao": null,
   "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c",
   "nomeCliente": "Manoel",
-  "cpfCnpj": "*********09"
+  "cpfCnpj": "*********25"
 }
 ```
 Response ERRO 404 - Cliente não encontrado
@@ -259,7 +307,9 @@ Response 200 OK
   "saldo": 0.0,
   "dataCriacao": "2025-10-28T23:10:21.123Z",
   "dataAtualizacao": null,
-  "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c"
+  "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c",
+  "nomeCliente": "Manoel",
+  "cpfCnpj": "*********25"
 }
 ```
 
@@ -283,7 +333,9 @@ Response 200 OK
   "saldo": 0.0,
   "dataCriacao": "2025-10-28T23:10:21.123Z",
   "dataAtualizacao": "2025-10-28T23:20:05.987Z",
-  "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c"
+  "clienteId": "b4c0d95e-5cb2-489a-8857-13ae5cb2b65c",
+  "nomeCliente": "Manoel",
+  "cpfCnpj": "*********25"
 }
 ```
 
@@ -291,7 +343,7 @@ Response ERRO 400 - Status inválido
 ```
 {
   "error": "Bad Request",
-  "message": "Status inválido. Use APROVADA, REPROVADA ou TEMPORARIO"
+  "message": "Status inválido. Use APROVADA ou REPROVADA"
 }
 ```
 5. Remover Conta
@@ -333,12 +385,4 @@ Response 200 OK
   ```
  ]
 
-Projeto esta desenvolvido em um formato que posso futuramente explorar mais alguns serviços voltados para o Back end
-
-Criar testes unitários (JUnit + Mockito)
-
-Automatizar deploy com CI/CD
-
-Subir a API em uma instância EC2 na AWS
-
-Migrar o banco para PostgreSQL / RDS
+O pipeline e a infraestrutura AWS são configurados para staging. Autenticação/autorização ainda precisa ser implementada antes de permitir acesso público à API.

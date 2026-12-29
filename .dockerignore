@@ -11,6 +11,11 @@ build/
 
 node_modules/
 
-Dockerfile
-docker-compose.yml
-README.md
+.git
+.idea
+target
+data
+infra
+*.tfstate
+*.tfstate.*
+*.tfplan

@@ -2,22 +2,19 @@ FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
+RUN mvn -B dependency:go-offline
 
 COPY src ./src
-RUN mvn clean package -DskipTests
+RUN mvn -B clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-RUN addgroup --system spring && adduser --system spring --ingroup spring \
-    && mkdir -p /data && chown spring:spring /data
+RUN addgroup --system spring && adduser --system spring --ingroup spring
 USER spring:spring
 
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=build --chown=spring:spring /app/target/contaitau-*.jar /app/app.jar
 
 EXPOSE 8080
 
-ENV JAVA_OPTS=""
-ENV SPRING_PROFILES_ACTIVE=docker
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]
